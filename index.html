@@ -3,187 +3,251 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GoldBotPro — Demo Only</title>
+<title>GoldBotPro — Deriv Options</title>
 <style>
-:root{color-scheme:dark;--bg:#10151d;--panel:#1a2330;--line:#2d3a4b;--gold:#e5b84b;--green:#4bd39a;--red:#ff7474;--muted:#aab6c5}
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2330;--line:#304052;--gold:#e6bd55;--green:#49d49a;--red:#ff7777;--muted:#aab6c5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6f8;font:15px system-ui,Arial}
-main{max-width:850px;margin:auto;padding:18px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{font-size:25px;margin:0;color:var(--gold)}.tag{border:1px solid var(--green);color:var(--green);padding:5px 10px;border-radius:20px;font-size:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0f1722;color:white;font-size:16px}
-button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
-.primary{background:var(--gold);color:#161616}.go{background:var(--green);color:#07170f}.stop{background:#632b32;color:white}.secondary{background:#344256;color:white}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.value{font-size:22px;font-weight:700}.muted{color:var(--muted);font-size:13px}
-.status{padding:10px;background:#0e1722;border-radius:9px;min-height:42px;overflow-wrap:anywhere}
-#log{height:150px;overflow:auto;font:12px ui-monospace,monospace;white-space:pre-wrap;color:#c7d2df;background:#0b1119;padding:10px;border-radius:9px}
-.warn{color:#ffd58a;line-height:1.5}.good{color:var(--green)}.bad{color:var(--red)}
-@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:12px}}
+main{max-width:900px;margin:auto;padding:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:25px;margin:0;color:var(--gold)}h2{font-size:17px;margin:0 0 13px}
+.pill{border:1px solid var(--green);color:var(--green);padding:5px 10px;border-radius:20px;font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0f1722;color:white;font-size:15px}
+button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--gold);color:#171717}.go{background:var(--green);color:#07170f}.stop{background:#712d35;color:white}.secondary{background:#344256;color:white}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.value{font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.status{padding:10px;background:#0e1722;border-radius:9px;overflow-wrap:anywhere;min-height:40px}
+.warn{color:#ffd58a;line-height:1.55}.good{color:var(--green)}.bad{color:var(--red)}
+#log{height:170px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px ui-monospace,monospace;color:#c7d2df;background:#0b1119;padding:10px;border-radius:9px}
+.hidden{display:none}
+@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:11px}}
 </style>
 </head>
 <body>
 <main>
- <div class="head"><h1>🥇 GoldBotPro</h1><span class="tag">DEMO ONLY • REAL TRADING LOCKED</span></div>
+ <div class="head"><h1>🥇 GoldBotPro</h1><span class="pill" id="modeBadge">DEMO MODE</span></div>
  <section class="panel">
-  <h2>Demo connection</h2>
-  <label>Deriv App ID</label><input id="appId" value="35ko5S68IGjlsiJlQd79t" inputmode="numeric">
-  <div style="height:10px"></div>
-  <label>Personal API token (keep private)</label><input id="token" type="password" autocomplete="off" placeholder="Paste your Demo token here">
-  <div class="actions"><button class="primary" id="connect">CONNECT DEMO</button><button class="secondary" id="disconnect">DISCONNECT</button></div>
-  <p class="muted">Token is kept in this page's memory only. It is not saved to GitHub or browser storage.</p>
+  <h2>1. Account mode</h2>
+  <div class="grid">
+   <div><label>Choose account</label><select id="mode"><option value="demo">DEMO account</option><option value="real">REAL account</option></select></div>
+   <div><label>Deriv App ID</label><input id="appId" value="35ko5S68IGjlsiJlQd79t" inputmode="numeric"></div>
+  </div>
+  <div style="height:11px"></div>
+  <div id="demoTokenBox"><label>Demo API token</label><input id="demoToken" type="password" autocomplete="off" placeholder="Paste Demo token (Trade permission)"></div>
+  <div id="realTokenBox" class="hidden"><label>Real API token</label><input id="realToken" type="password" autocomplete="off" placeholder="Paste Real token (Trade permission)"></div>
+  <div class="actions"><button class="primary" id="connect">CONNECT ACCOUNT</button><button class="secondary" id="disconnect">DISCONNECT</button></div>
+  <p class="muted">Tokens are used only in this page's memory and are not written into this HTML or GitHub. Use a separate token for each account. Never share a token.</p>
   <div class="status" id="connection">Not connected</div>
  </section>
  <section class="panel">
-  <h2>Gold market</h2>
+  <h2>2. Market selection</h2>
   <div class="grid">
-   <div><label>Market</label><div class="value">XAUUSD / Gold</div></div>
-   <div><label>Gold price</label><div class="value" id="price">Waiting…</div></div>
-   <div><label>Detected symbol</label><div id="symbol">Not detected</div></div>
-   <div><label>Available Rise/Fall</label><div id="contracts">Not checked</div></div>
-   <div><label>Demo balance</label><div class="value" id="balance">—</div></div>
-   <div><label>Bot signal</label><div class="value" id="signal">Waiting</div></div>
+   <div><label>Choose market (loaded from Deriv)</label><select id="market" disabled><option>Connect account first</option></select></div>
+   <div><label>Detected symbol</label><div class="value" id="symbol">—</div></div>
+   <div><label>Live price</label><div class="value" id="price">—</div></div>
+   <div><label>Rise / Fall contracts</label><div class="value" id="contracts">Not checked</div></div>
+   <div><label>Account balance</label><div class="value" id="balance">—</div></div>
+   <div><label>Signal (simple 5-tick momentum)</label><div class="value" id="signal">Waiting</div></div>
   </div>
+  <p class="muted">Market list comes from Deriv's active-symbol feed. Only markets with both CALL and PUT contracts can be used by this bot. Not every market offers Rise/Fall.</p>
  </section>
  <section class="panel">
-  <h2>Risk settings</h2>
+  <h2>3. Risk controls</h2>
   <div class="grid">
-   <div><label>Stake per trade (USD)</label><input id="stake" type="number" min="0.35" max="5" step="0.01" value="1"></div>
-   <div><label>Session take-profit (USD)</label><input id="takeProfit" type="number" min="0.5" step="0.5" value="3"></div>
-   <div><label>Session loss limit (USD)</label><input id="lossLimit" type="number" min="1" step="1" value="3"></div>
-   <div><label>Trade duration</label><input value="5 ticks (fixed)" disabled></div>
+   <div><label>Stake per trade (USD/account currency)</label><input id="stake" type="number" min="0.35" max="5" step="0.01" value="1"></div>
+   <div><label>Session take-profit</label><input id="takeProfit" type="number" min="0.5" step="0.5" value="3"></div>
+   <div><label>Daily loss limit</label><input id="lossLimit" type="number" min="1" step="1" value="3"></div>
+   <div><label>Per-trade max loss (fixed at stake)</label><div class="value" id="perTradeLoss">$1.00</div></div>
+   <div><label>Contract duration</label><select id="duration"><option value="5">5 ticks</option><option value="10">10 ticks</option><option value="15">15 ticks</option><option value="30">30 ticks</option><option value="60">60 ticks</option></select></div>
   </div>
-  <p class="warn">Binary option mein trade ka maximum loss aam tor par stake hota hai. Is build mein Stop Loss per trade = stake risk; session loss limit bot ko naye trades rok deti hai. Take-profit/loss limits page ke session result par hain, guaranteed server-side protection nahi.</p>
+  <p class="warn">Binary CALL/PUT trade ka maximum planned loss stake hota hai. Is liye per-trade stop-loss = stake amount. Daily loss limit settled trades ke P/L par naye trades rokta hai; open trade ko guaranteed close nahi karta. Page/browser band hone par bot ruk sakta hai.</p>
   <div class="grid">
-   <div><label>Session P/L (USD)</label><div class="value" id="pnl">0.00</div></div>
-   <div><label>Open trade</label><div id="openTrade">None</div></div>
+   <div><label>Today's P/L</label><div class="value" id="pnl">0.00</div></div>
+   <div><label>Current trade</label><div id="openTrade">None</div></div>
   </div>
-  <div class="actions"><button class="go" id="start" disabled>START AUTO DEMO</button><button class="stop" id="halt">EMERGENCY STOP</button></div>
-  <p class="muted" id="botStatus">Bot stopped. Connect Demo and verify Gold contracts first.</p>
+  <div class="actions"><button class="go" id="start" disabled>START AUTO BOT</button><button class="stop" id="halt">EMERGENCY STOP</button></div>
+  <p class="muted" id="botStatus">Connect an account and choose a supported market.</p>
  </section>
- <section class="panel">
-  <h2>Activity log</h2><div id="log">GoldBotPro ready. Real account endpoint is not used by this app.</div>
- </section>
- <p class="muted">Educational software. A simple five-tick momentum signal is not a guarantee of profit. Keep Auto OFF unless you are actively monitoring the Demo session.</p>
+ <section class="panel"><h2>Activity log</h2><div id="log">GoldBotPro ready. Auto trading is OFF.</div></section>
+ <p class="muted">The signal is a basic demonstration rule, not a proven strategy or profit guarantee. Keep stake small and monitor the bot. Real trading can lose money.</p>
 </main>
 <script>
 (() => {
- const $ = id => document.getElementById(id);
- let token="", appId="", accountId="", ws=null, connected=false, auto=false;
- let goldSymbol="", canCall=false, canPut=false, prices=[], lastPrice=null;
- let proposalPending=false, openContract=null, sessionPL=0, sessionDate=new Date().toISOString().slice(0,10);
- let requestNo=10, reconnecting=false;
- const log = s => { const t=new Date().toLocaleTimeString(); $("log").textContent=`[${t}] ${s}\n`+$("log").textContent; };
- const status = s => $("connection").textContent=s;
- const send = obj => { if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify(obj)); else log("WebSocket not connected."); };
- const money = n => Number(n).toFixed(2);
- function setPL(n){sessionPL=n;$("pnl").textContent=money(n);}
- function stopBot(reason){auto=false;$("botStatus").textContent="STOPPED: "+reason;$("start").disabled=!connected||!canCall||!canPut;log("AUTO STOP: "+reason);}
- function resetMarket(){goldSymbol="";canCall=false;canPut=false;prices=[];lastPrice=null;$("symbol").textContent="Not detected";$("contracts").textContent="Not checked";$("price").textContent="Waiting…";$("signal").textContent="Waiting";$("start").disabled=true;}
- function disconnect(){
-  auto=false;connected=false;reconnecting=false;openContract=null;proposalPending=false;
-  if(ws){try{ws.close();}catch(e){} ws=null;}
-  token="";accountId="";resetMarket();status("Disconnected");$("balance").textContent="—";$("openTrade").textContent="None";
-  $("botStatus").textContent="Bot stopped."; $("start").disabled=true; log("Disconnected.");
+ const $=id=>document.getElementById(id);
+ const APP_DEFAULT="35ko5S68IGjlsiJlQd79t";
+ let ws=null, token="", appId="", mode="demo", accountId="", currency="USD";
+ let connected=false, auto=false, marketList=[], selectedSymbol="", contractTypes={CALL:false,PUT:false};
+ let tickSubId=null, prices=[], pendingProposal=false, openContractId=null, req=100;
+ let pl=0, dayKey=new Date().toISOString().slice(0,10);
+ const storageKey="goldbotpro_daily_pl_"+dayKey;
+ try{pl=Number(localStorage.getItem(storageKey)||0)||0}catch(e){}
+ const fmt=n=>Number(n).toFixed(2);
+ const log=s=>{$("log").textContent="["+new Date().toLocaleTimeString()+"] "+s+"\n"+$("log").textContent;};
+ const setStatus=s=>$("connection").textContent=s;
+ const send=o=>{if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(o));else log("Not connected; request skipped.");};
+ const updatePL=()=>{$("pnl").textContent=fmt(pl);try{localStorage.setItem(storageKey,String(pl))}catch(e){}};
+ const stop=(why)=>{auto=false;$("botStatus").textContent="STOPPED: "+why;$("start").disabled=!canStart();log("AUTO STOP: "+why);};
+ function canStart(){return connected&&selectedSymbol&&contractTypes.CALL&&contractTypes.PUT&&!openContractId&&!pendingProposal;}
+ function clearMarket(){
+  selectedSymbol="";contractTypes={CALL:false,PUT:false};prices=[];tickSubId=null;
+  $("symbol").textContent="—";$("price").textContent="—";$("contracts").textContent="Not checked";$("signal").textContent="Waiting";
+  $("start").disabled=true;
  }
- async function connectDemo(){
-  disconnect();
-  token=$("token").value.trim();appId=$("appId").value.trim();
-  if(!token||!appId){alert("Demo API token aur App ID enter karo.");return;}
-  status("Checking Demo account…");log("Requesting account list.");
+ function disconnect(){
+  auto=false;connected=false;pendingProposal=false;openContractId=null;
+  if(ws){try{ws.close()}catch(e){}ws=null}
+  token="";accountId="";clearMarket();$("market").innerHTML='<option value="">Connect account first</option>';$("market").disabled=true;
+  $("balance").textContent="—";$("openTrade").textContent="None";setStatus("Disconnected");$("botStatus").textContent="Bot stopped.";
+  $("start").disabled=true;log("Disconnected.");
+ }
+ function setModeUI(){
+  const m=$("mode").value;mode=m;
+  $("demoTokenBox").classList.toggle("hidden",m!=="demo");
+  $("realTokenBox").classList.toggle("hidden",m!=="real");
+  $("modeBadge").textContent=m==="demo"?"DEMO MODE":"REAL MODE — LIVE MONEY";
+  $("modeBadge").style.borderColor=m==="demo"?"#49d49a":"#ff7777";
+  $("modeBadge").style.color=m==="demo"?"#49d49a":"#ff7777";
+  if(connected)disconnect();
+ }
+ async function connectAccount(){
+  disconnect();mode=$("mode").value;appId=$("appId").value.trim();
+  token=(mode==="demo"?$("demoToken").value:$("realToken").value).trim();
+  if(!appId||!token){alert("App ID aur selected account ka API token enter karo.");return;}
+  if(mode==="real"&&!confirm("REAL ACCOUNT selected hai. Is account mein asli paisa risk par hoga. Kya tum Real account connect karna chahte ho?")){token="";return;}
+  setStatus("Checking "+mode.toUpperCase()+" account…");log("Requesting "+mode+" account list.");
   try{
-   const r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
-   const j=await r.json();
-   if(!r.ok) throw new Error(j?.errors?.[0]?.message||"Account list request failed ("+r.status+")");
-   const rows=j?.data?.accounts||j?.data||j?.accounts||[];
-   const demo=Array.isArray(rows)?rows.find(a=>String(a.account_type||a.type||"").toLowerCase()==="demo"):null;
-   if(!demo) throw new Error("Demo Options account nahi mila. Demo token aur Trade permission check karo.");
-   accountId=demo.account_id||demo.id;
-   if(!accountId) throw new Error("Demo account ID response mein nahi mila.");
-   const otp=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+encodeURIComponent(accountId)+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
-   const oj=await otp.json();
-   if(!otp.ok) throw new Error(oj?.errors?.[0]?.message||"Demo OTP failed ("+otp.status+")");
-   const url=oj?.data?.url;
-   if(!url||!url.includes("/ws/demo")) throw new Error("Safety lock: Deriv ne Demo WebSocket URL return nahi kiya.");
+   const res=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
+   const data=await res.json();
+   if(!res.ok)throw new Error(data?.errors?.[0]?.message||"Account request failed ("+res.status+")");
+   const rows=data?.data?.accounts||data?.accounts||data?.data||[];
+   const account=Array.isArray(rows)?rows.find(a=>String(a.account_type||a.type||"").toLowerCase()===mode):null;
+   if(!account)throw new Error("Is token se "+mode+" Options account nahi mila. Correct token aur Trade permission check karo.");
+   accountId=account.account_id||account.id;
+   currency=account.currency||account.currency_code||"USD";
+   if(!accountId)throw new Error("Account ID response mein nahi mila.");
+   const otpRes=await fetch("https://api.derivws.com/trading/v1/options/accounts/"+encodeURIComponent(accountId)+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+token,"Deriv-App-ID":appId}});
+   const otpData=await otpRes.json();
+   if(!otpRes.ok)throw new Error(otpData?.errors?.[0]?.message||"OTP request failed ("+otpRes.status+")");
+   const url=otpData?.data?.url;
+   const expected=mode==="demo"?"/ws/demo":"/ws/real";
+   if(!url||!url.includes(expected))throw new Error("Safety check failed: Deriv did not return the expected "+mode+" WebSocket URL.");
    ws=new WebSocket(url);
-   ws.onopen=()=>{connected=true;status("Connected to Deriv DEMO");$("botStatus").textContent="Demo connected. Checking Gold…";log("Demo WebSocket connected.");send({active_symbols:"brief",req_id:++requestNo});send({balance:1,subscribe:1,req_id:++requestNo});};
-   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return;}handle(m);};
-   ws.onerror=()=>{log("WebSocket error.");status("Connection error");};
-   ws.onclose=()=>{connected=false;auto=false;$("start").disabled=true;status("WebSocket closed");$("botStatus").textContent="Disconnected — bot stopped.";log("WebSocket closed.");};
-  }catch(e){status("Connection failed: "+e.message);log("ERROR: "+e.message);token="";accountId="";}
+   ws.onopen=()=>{
+    connected=true;setStatus("Connected to Deriv "+mode.toUpperCase());$("botStatus").textContent="Loading available markets…";log(mode.toUpperCase()+" WebSocket connected.");
+    send({active_symbols:"full",req_id:++req});send({balance:1,subscribe:1,req_id:++req});
+   };
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}handle(m)};
+   ws.onerror=()=>{log("WebSocket error.");setStatus("Connection error");};
+   ws.onclose=()=>{connected=false;auto=false;$("start").disabled=true;setStatus("WebSocket closed");$("botStatus").textContent="Connection closed — bot stopped.";log("WebSocket closed.");};
+  }catch(err){setStatus("Connection failed: "+err.message);log("ERROR: "+err.message);token="";accountId="";}
+ }
+ function buildMarketList(rows){
+  marketList=rows.map(s=>({
+   symbol:s.underlying_symbol||s.symbol,
+   name:s.underlying_symbol_name||s.display_name||s.underlying_symbol||s.symbol,
+   market:s.market||"",
+   submarket:s.submarket||""
+  })).filter(s=>s.symbol&&s.name);
+  marketList.sort((a,b)=>(a.market+" "+a.name).localeCompare(b.market+" "+b.name));
+  $("market").innerHTML="";
+  const groups=new Map();
+  marketList.forEach(s=>{const group=s.market||"Available markets";if(!groups.has(group))groups.set(group,[]);groups.get(group).push(s)});
+  for(const [g,items] of groups){
+   const og=document.createElement("optgroup");og.label=g;
+   items.forEach(s=>{const op=document.createElement("option");op.value=s.symbol;op.textContent=s.name+" ("+s.symbol+")";og.appendChild(op)});
+   $("market").appendChild(og);
+  }
+  $("market").disabled=!marketList.length;
+  if(marketList.length){const gold=marketList.find(s=>/xau|gold/i.test(s.symbol+" "+s.name));$("market").value=gold?gold.symbol:marketList[0].symbol;selectMarket();}
+  else{log("No active markets returned.");}
+ }
+ function selectMarket(){
+  if(!connected)return;
+  stop("Market changed. Verify the new market before restarting.");
+  if(tickSubId)send({forget:tickSubId});
+  const sym=$("market").value;
+  const item=marketList.find(s=>s.symbol===sym);
+  if(!item)return;
+  selectedSymbol=sym;prices=[];tickSubId=null;contractTypes={CALL:false,PUT:false};
+  $("symbol").textContent=item.name+" ("+sym+")";$("price").textContent="Waiting…";$("signal").textContent="Waiting";$("contracts").textContent="Checking…";
+  $("start").disabled=true;send({contracts_for:sym,req_id:++req});log("Checking contracts for "+sym+".");
  }
  function handle(m){
-  if(m.error){log("API ERROR: "+(m.error.message||m.error.code));if(m.msg_type==="proposal")proposalPending=false;return;}
-  if(m.msg_type==="active_symbols"){
-   const list=m.active_symbols||m.data?.active_symbols||[];
-   const gold=list.find(s=>/xau|gold/i.test((s.underlying_symbol||"")+" "+(s.underlying_symbol_name||"")));
-   if(!gold){$("symbol").textContent="Gold not found";$("contracts").textContent="Unavailable";stopBot("Gold symbol not found.");return;}
-   goldSymbol=gold.underlying_symbol;$("symbol").textContent=goldSymbol;
-   log("Gold detected: "+goldSymbol);send({contracts_for:goldSymbol,req_id:++requestNo});
+  if(m.error){
+   const message=m.error.message||m.error.code||"Unknown API error";
+   log("API ERROR: "+message);pendingProposal=false;
+   if(/market.*closed|closed.*market/i.test(message))stop("Market is closed. No further trades until it reopens.");
+   else if(m.msg_type==="proposal")stop("Proposal failed; check market and contract availability.");
+   return;
   }
+  if(m.msg_type==="active_symbols"){const list=m.active_symbols||m.data?.active_symbols||[];buildMarketList(list);}
   if(m.msg_type==="contracts_for"){
    const list=m.contracts_for?.available||m.available||[];
-   canCall=list.some(c=>(c.contract_type||"").toUpperCase()==="CALL");
-   canPut=list.some(c=>(c.contract_type||"").toUpperCase()==="PUT");
-   $("contracts").textContent=(canCall?"Rise/CALL ":"")+(canPut?"Fall/PUT":"")||"Rise/Fall unavailable";
-   if(canCall&&canPut){send({ticks:goldSymbol,subscribe:1,req_id:++requestNo});$("botStatus").textContent="Gold Rise/Fall verified. Check settings, then start Demo bot.";$("start").disabled=false;log("Both CALL and PUT contracts available.");}
-   else{stopBot("Gold par both Rise and Fall contracts available nahi. No trades will be placed.");}
+   contractTypes.CALL=list.some(c=>(c.contract_type||"").toUpperCase()==="CALL");
+   contractTypes.PUT=list.some(c=>(c.contract_type||"").toUpperCase()==="PUT");
+   $("contracts").textContent=(contractTypes.CALL?"CALL/Rise ":"")+(contractTypes.PUT?"PUT/Fall":"")||"Rise/Fall unavailable";
+   $("start").disabled=!canStart();
+   if(canStart()){$("botStatus").textContent="Market ready. Auto bot is OFF.";log("CALL and PUT contracts confirmed for "+selectedSymbol+".")}
+   else log("Selected market does not support both CALL and PUT.");
   }
   if(m.msg_type==="tick"&&m.tick){
-   lastPrice=Number(m.tick.quote);$("price").textContent=Number.isFinite(lastPrice)?lastPrice.toFixed(2):"—";
-   prices.push(lastPrice);if(prices.length>6)prices.shift();
-   if(prices.length>=5){
-    const up=prices.slice(-5).every((v,i,a)=>i===0||v>a[i-1]);
-    const down=prices.slice(-5).every((v,i,a)=>i===0||v<a[i-1]);
-    const sig=up?"RISE / CALL":down?"FALL / PUT":"WAIT";
-    $("signal").textContent=sig;
-    if(auto&&!openContract&&!proposalPending&&(up||down)) requestProposal(up?"CALL":"PUT");
+   const q=Number(m.tick.quote);if(Number.isFinite(q)){$("price").textContent=q.toFixed(5).replace(/0+$/,"").replace(/\.$/,"");prices.push(q);if(prices.length>5)prices.shift();}
+   if(m.subscription?.id)tickSubId=m.subscription.id;
+   if(prices.length===5){
+    const up=prices.every((v,i)=>i===0||v>prices[i-1]);
+    const down=prices.every((v,i)=>i===0||v<prices[i-1]);
+    const sig=up?"RISE / CALL":down?"FALL / PUT":"WAIT";$("signal").textContent=sig;
+    if(auto&&!openContractId&&!pendingProposal&&(up||down))requestProposal(up?"CALL":"PUT");
    }
   }
-  if(m.msg_type==="balance"&&m.balance){$("balance").textContent=money(m.balance.balance)+" "+(m.balance.currency||"");}
+  if(m.msg_type==="balance"&&m.balance){$("balance").textContent=fmt(m.balance.balance)+" "+(m.balance.currency||currency);}
   if(m.msg_type==="proposal"&&m.proposal){
-   proposalPending=false;
-   if(!auto||openContract)return;
-   const p=m.proposal;
-   if(!p.id||!Number.isFinite(Number(p.ask_price))){log("No valid proposal; skipped.");return;}
-   const stake=Number($("stake").value);
-   send({buy:p.id,price:Number(p.ask_price),req_id:++requestNo});
-   log("Fresh "+(p.longcode||"proposal")+" — sending one Demo buy.");
+   pendingProposal=false;if(!auto||openContractId)return;
+   const p=m.proposal;if(!p.id||!Number.isFinite(Number(p.ask_price))){log("Proposal response incomplete; no buy sent.");return;}
+   send({buy:p.id,price:Number(p.ask_price),req_id:++req});log("Valid "+(p.longcode||"contract quote")+" received; sending buy request.");
   }
   if(m.msg_type==="buy"&&m.buy){
-   openContract=String(m.buy.contract_id);$("openTrade").textContent="Contract #"+openContract;
-   log("Demo contract opened: "+openContract);
-   send({proposal_open_contract:1,contract_id:Number(openContract),subscribe:1,req_id:++requestNo});
+   openContractId=String(m.buy.contract_id);$("openTrade").textContent="Contract #"+openContractId;
+   log("Contract opened on "+mode.toUpperCase()+": "+openContractId);
+   send({proposal_open_contract:1,contract_id:Number(openContractId),subscribe:1,req_id:++req});
   }
   if(m.msg_type==="proposal_open_contract"&&m.proposal_open_contract){
    const c=m.proposal_open_contract;
    if(c.is_sold||c.is_expired||c.status==="won"||c.status==="lost"){
-    const profit=Number(c.profit||0);setPL(sessionPL+profit);
-    log("Contract settled. P/L: "+money(profit)+" USD.");
-    openContract=null;$("openTrade").textContent="None";proposalPending=false;
-    if(sessionPL>=Number($("takeProfit").value))stopBot("Session take-profit reached.");
-    else if(sessionPL<=-Math.abs(Number($("lossLimit").value)))stopBot("Session loss limit reached.");
+    const profit=Number(c.profit||0);pl+=profit;updatePL();log("Trade settled. P/L "+fmt(profit)+" "+currency+".");
+    openContractId=null;$("openTrade").textContent="None";
+    if(pl>=Number($("takeProfit").value))stop("Take-profit reached.");
+    else if(pl<=-Math.abs(Number($("lossLimit").value)))stop("Daily loss limit reached.");
+    else $("start").disabled=!canStart();
    }
   }
  }
  function requestProposal(type){
   const stake=Number($("stake").value),tp=Number($("takeProfit").value),ll=Number($("lossLimit").value);
-  if(!connected||!goldSymbol||!canCall||!canPut||!auto||openContract||proposalPending)return;
-  if(!Number.isFinite(stake)||stake<0.35||stake>5){stopBot("Stake must be between $0.35 and $5.");return;}
-  if(!Number.isFinite(tp)||tp<=0||!Number.isFinite(ll)||ll<=0){stopBot("Take-profit and loss limit must be above zero.");return;}
-  if(sessionPL>=tp||sessionPL<=-ll){stopBot("Session risk limit reached.");return;}
-  proposalPending=true;
-  send({proposal:1,amount:stake,basis:"stake",contract_type:type,currency:"USD",duration:5,duration_unit:"t",underlying_symbol:goldSymbol,req_id:++requestNo});
-  log("Requesting "+type+" quote for $"+money(stake)+".");
+  if(!auto||!connected||!selectedSymbol||!contractTypes.CALL||!contractTypes.PUT||openContractId||pendingProposal)return;
+  if(!Number.isFinite(stake)||stake<0.35||stake>5){stop("Stake must be between 0.35 and 5.");return;}
+  if(!Number.isFinite(tp)||tp<=0||!Number.isFinite(ll)||ll<=0){stop("Set valid take-profit and loss limit.");return;}
+  if(pl>=tp||pl<=-ll){stop("Daily risk limit reached.");return;}
+  pendingProposal=true;
+  send({proposal:1,amount:stake,basis:"stake",contract_type:type,currency:currency,duration:Number($("duration").value),duration_unit:"t",underlying_symbol:selectedSymbol,req_id:++req});
+  log("Requesting "+type+" proposal for "+selectedSymbol+", stake "+fmt(stake)+" "+currency+".");
  }
- $("connect").onclick=connectDemo;
+ $("mode").onchange=setModeUI;
+ $("connect").onclick=connectAccount;
  $("disconnect").onclick=disconnect;
+ $("market").onchange=selectMarket;
  $("start").onclick=()=>{
-  if(!connected||!goldSymbol||!canCall||!canPut){alert("Pehle Demo connect aur Gold Rise/Fall verification zaroori hai.");return;}
-  if(openContract||proposalPending){alert("Existing trade/quote complete hone ka wait karo.");return;}
-  auto=true;$("botStatus").textContent="AUTO DEMO RUNNING — 5 consecutive ticks momentum signal.";log("Auto Demo started. One open trade maximum.");
+  if(!canStart()){alert("Connect account and select a market with CALL and PUT contracts.");return;}
+  if(mode==="real"&&!confirm("FINAL REAL-TRADING CONFIRMATION: Auto Bot may place trades using real money. Stake is "+$("stake").value+" "+currency+" per trade. Daily loss limit is "+$("lossLimit").value+". Start REAL Auto Bot?"))return;
+  if(!confirm("Start Auto Bot on "+mode.toUpperCase()+" for "+selectedSymbol+"? Check stake and limits first."))return;
+  auto=true;$("botStatus").textContent="AUTO RUNNING on "+mode.toUpperCase()+" — "+selectedSymbol;$("start").disabled=true;log("Auto bot started on "+mode.toUpperCase()+", market "+selectedSymbol+".");
  };
- $("halt").onclick=()=>stopBot("Emergency Stop pressed. Current open contract will be allowed to settle; no new trades.");
- window.addEventListener("beforeunload",()=>{if(ws)ws.close();});
+ $("halt").onclick=()=>stop("Emergency Stop pressed. No new trades will be opened; an existing contract may still settle.");
+ updatePL();setModeUI();$("appId").value=APP_DEFAULT;
+ const refreshPerTradeLoss=()=>{$("perTradeLoss").textContent=fmt(Number($("stake").value)||0)+" "+currency;};
+ $("stake").addEventListener("input",refreshPerTradeLoss);refreshPerTradeLoss();
+ window.addEventListener("beforeunload",()=>{if(ws)ws.close()});
 })();
 </script>
 </body>
