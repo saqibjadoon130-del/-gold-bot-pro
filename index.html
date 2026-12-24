@@ -188,8 +188,14 @@ button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--gold);c
    contractTypes.PUT=list.some(c=>(c.contract_type||"").toUpperCase()==="PUT");
    $("contracts").textContent=(contractTypes.CALL?"CALL/Rise ":"")+(contractTypes.PUT?"PUT/Fall":"")||"Rise/Fall unavailable";
    $("start").disabled=!canStart();
-   if(canStart()){$("botStatus").textContent="Market ready. Auto bot is OFF.";log("CALL and PUT contracts confirmed for "+selectedSymbol+".")}
-   else log("Selected market does not support both CALL and PUT.");
+   if(canStart()){
+    $("botStatus").textContent="Market ready. Loading live price…";
+    log("CALL and PUT contracts confirmed for "+selectedSymbol+".");
+    send({ticks:selectedSymbol,subscribe:1,req_id:++req});
+   } else {
+    $("botStatus").textContent="This market does not offer both Rise and Fall contracts. Choose another market.";
+    log("Selected market does not support both CALL and PUT.");
+   }
   }
   if(m.msg_type==="tick"&&m.tick){
    const q=Number(m.tick.quote);if(Number.isFinite(q)){$("price").textContent=q.toFixed(5).replace(/0+$/,"").replace(/\.$/,"");prices.push(q);if(prices.length>5)prices.shift();}
