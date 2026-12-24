@@ -1,51 +1,139 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GOLD BOT PRO</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Bot Pro</title>
 <style>
-body{background:#10151f;color:white;font-family:Arial;padding:20px}
-h1{color:#e9bd53;text-align:center}
-.card{background:#1c2635;padding:20px;border-radius:15px;margin:15px 0}
-.balance{font-size:35px;color:#e9bd53}
-button{width:47%;padding:15px;border:0;border-radius:9px;color:white;font-size:17px}
-.buy{background:#159c68}
-.sell{background:#d34c54}
-.stop{width:100%;background:#555;margin-top:15px}
+*{box-sizing:border-box}
+body{
+margin:0;background:#10131c;color:#fff;
+font-family:Arial,sans-serif;padding:18px
+}
+.container{max-width:650px;margin:auto}
+h1{text-align:center;color:#f5bd45}
+.card{
+background:#1c2230;padding:18px;
+border-radius:14px;margin:14px 0;
+border:1px solid #343b4b
+}
+label{display:block;margin:12px 0 6px;color:#bbb}
+select,input{
+width:100%;padding:13px;border-radius:8px;
+background:#101622;color:white;border:1px solid #555
+}
+button{
+width:100%;padding:14px;border:0;
+border-radius:9px;font-weight:bold;
+margin-top:12px;cursor:pointer
+}
+.start{background:#19b875;color:white}
+.stop{background:#e34e55;color:white}
+.gold{color:#f5bd45}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#101622;padding:15px;border-radius:10px}
+.value{font-size:23px;color:#f5bd45;margin-top:8px}
+small{color:#aaa}
 </style>
 </head>
 <body>
-<h1>GOLD BOT PRO</h1>
+<div class="container">
+
+<h1>🥇 GOLD BOT PRO</h1>
+<p style="text-align:center;color:#aaa">
+Multi Broker Trading Dashboard
+</p>
+
 <div class="card">
-<p>DEMO BALANCE</p>
-<div class="balance">$10.00</div>
-<p>Market: XAUUSD</p>
-<p>Account: DEMO ONLY</p>
+<h3 class="gold">Broker Selection</h3>
+<label>Select Broker</label>
+<select id="broker">
+<option>Deriv</option>
+<option>Exness</option>
+<option>XM</option>
+</select>
+
+<label>Account Mode</label>
+<select id="mode">
+<option>Demo</option>
+<option>Real</option>
+</select>
+
+<label>Trading Market</label>
+<select id="market">
+<option>XAUUSD (Gold)</option>
+<option>Crash 300</option>
+</select>
 </div>
+
 <div class="card">
-<h3>TRADING SIGNALS</h3>
-<button class="buy" onclick="signal('BUY')">BUY</button>
-<button class="sell" onclick="signal('SELL')">SELL</button>
-<p id="status">Bot stopped</p>
+<h3 class="gold">Account Settings</h3>
+<label>Account Balance ($)</label>
+<input id="balance" type="number" value="100">
+
+<label>Stake ($)</label>
+<input id="stake" type="number" value="1">
+
+<label>Maximum Daily Loss ($)</label>
+<input id="maxloss" type="number" value="5">
+</div>
+
+<div class="card">
+<h3 class="gold">Trading Status</h3>
+<div class="stats">
+<div class="stat">
+<small>Balance</small>
+<div class="value" id="displayBalance">$100</div>
+</div>
+<div class="stat">
+<small>Profit / Loss</small>
+<div class="value" id="profit">$0</div>
+</div>
+</div>
+
+<p id="status">Bot is currently stopped</p>
+
+<button class="start" onclick="startBot()">START BOT</button>
 <button class="stop" onclick="stopBot()">STOP BOT</button>
 </div>
+
 <div class="card">
-<h3>TRADE HISTORY</h3>
-<div id="history">No signals yet</div>
+<h3 class="gold">Activity Log</h3>
+<div id="log">Dashboard loaded successfully.</div>
 </div>
+
+<p style="text-align:center;color:#888;font-size:12px">
+Gold Bot Pro | Demo Dashboard
+<br>Real trading requires secure broker API integration.
+</p>
+</div>
+
 <script>
-function signal(type){
-document.getElementById('status').innerText=type+' signal created';
-let h=document.getElementById('history');
-if(h.innerText==='No signals yet')h.innerText='';
-let p=document.createElement('p');
-p.innerText=type+' - DEMO SIGNAL';
-h.prepend(p);
+let running=false;
+
+function startBot(){
+if(document.getElementById('mode').value==='Real'){
+document.getElementById('status').innerText=
+'Real mode selected. API connection required.';
+return;
 }
+running=true;
+document.getElementById('status').innerText=
+'Demo mode selected. Bot simulation ready.';
+document.getElementById('log').innerText=
+'Demo dashboard activated. No live trades are being placed.';
+}
+
 function stopBot(){
+running=false;
 document.getElementById('status').innerText='Bot stopped';
+document.getElementById('log').innerText='Bot stopped.';
 }
+
+document.getElementById('balance').addEventListener('input',e=>{
+document.getElementById('displayBalance').innerText='$'+e.target.value;
+});
 </script>
 </body>
 </html>
