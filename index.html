@@ -3,173 +3,391 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gold Bot Pro</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131d;color:white;font-family:Arial;padding:16px}
-main{max-width:600px;margin:auto}
+body{margin:0;padding:16px;background:#10131d;color:#fff;font-family:Arial}
+main{max-width:650px;margin:auto}
 h1{text-align:center;color:#f5bd45}
-.card{background:#202738;padding:17px;border-radius:14px;margin:14px 0}
-label{display:block;color:#bbb;margin:12px 0 6px}
-select,input{width:100%;padding:13px;background:#111827;color:white;border:1px solid #555;border-radius:8px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:8px;font-weight:bold}
-.gold{color:#f5bd45}
-.start{background:#159b67;color:white}
-.stop{background:#d94747;color:white}
-.info{background:#111827;padding:13px;border-radius:9px;margin-top:10px}
+.sub{text-align:center;color:#aaa}
+.card{background:#202738;border:1px solid #343d50;padding:17px;border-radius:14px;margin:14px 0}
+h3{color:#f5bd45;margin-top:0}
+label{display:block;color:#bbb;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border-radius:8px;background:#111827;color:white;border:1px solid #50596b}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
+.gold{background:#c58b20;color:#111}
+.green{background:#159b67;color:white}
+.red{background:#d94747;color:white}
+.info{padding:12px;background:#111827;border-radius:8px;margin-top:10px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#111827;padding:13px;border-radius:9px}
+.stat small{color:#aaa}
+.value{font-size:22px;color:#f5bd45;margin-top:8px}
+.muted{color:#aaa;font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
 <main>
+
 <h1>🥇 GOLD BOT PRO</h1>
-<p style="text-align:center;color:#aaa">Multi Broker Dashboard</p>
+<p class="sub">DERIV • XAUUSD ONLY</p>
 
 <div class="card">
-<h3 class="gold">Broker Settings</h3>
-<label>Broker</label>
-<select id="broker">
-<option>Deriv</option>
-<option>Exness</option>
-<option>XM</option>
-</select>
+<h3>Account Settings</h3>
 
-<label>Account Type</label>
+<label>Account Mode</label>
 <select id="mode">
-<option value="demo">Demo</option>
-<option value="real">Real</option>
+<option value="demo">Demo Account</option>
+<option value="real">Real Account</option>
 </select>
 
-<label>Market</label>
-<select id="market">
-<option>XAUUSD</option>
-<option>Crash 300</option>
-</select>
-</div>
-
-<div class="card">
-<h3 class="gold">API Connection</h3>
-<label>API Token (never share)</label>
-<input id="token" type="password" placeholder="Enter token locally">
 <label>Deriv App ID</label>
-<input id="appid" type="text" value="35ko5S68IGjlsiJlQd79t" readonly>
-<button class="start" onclick="connect()">CONNECT DEMO</button>
+<input id="appid" value="35ko5S68IGjlsiJlQd79t" readonly>
+
+<label>Personal API Token</label>
+<input id="token" type="password" placeholder="Paste your token here" autocomplete="off">
+
+<button class="green" onclick="connectAccount()">CONNECT DERIV</button>
+<button class="red" onclick="disconnect()">DISCONNECT</button>
+
 <div class="info" id="connection">Not connected</div>
 </div>
 
 <div class="card">
-<h3 class="gold">Account Information</h3>
-<div class="info">Balance: <b id="balance">Not connected</b></div>
-<div class="info">Broker: <b id="showbroker">Deriv</b></div>
-<div class="info">Mode: <b id="showmode">Demo</b></div>
+<h3>Gold Market</h3>
+<div class="grid">
+<div class="stat">
+<small>Market</small>
+<div class="value">XAUUSD</div>
+</div>
+<div class="stat">
+<small>Market Status</small>
+<div class="value" id="marketStatus">Checking</div>
+</div>
+</div>
+<div class="info">Detected Symbol: <b id="symbol">Not detected</b></div>
+<div class="info">Available Contracts: <b id="contracts">Not checked</b></div>
+<div class="info">Gold Price: <b id="price">Waiting</b></div>
 </div>
 
 <div class="card">
-<h3 class="gold">Risk Management</h3>
-<label>Stake ($)</label>
-<input type="number" id="stake" value="1" min="1">
-<label>Daily Loss Limit ($)</label>
-<input type="number" id="loss" value="5" min="1">
-<button class="start" onclick="startBot()">START DEMO</button>
-<button class="stop" onclick="stopBot()">STOP BOT</button>
-<div class="info" id="status">Bot stopped</div>
+<h3>Account Information</h3>
+<div class="grid">
+<div class="stat">
+<small>Balance</small>
+<div class="value" id="balance">--</div>
+</div>
+<div class="stat">
+<small>Currency</small>
+<div class="value" id="currency">--</div>
+</div>
+</div>
+<div class="info">Account: <b id="account">Not connected</b></div>
 </div>
 
-<p style="text-align:center;color:#888;font-size:12px">
-Gold Bot Pro • Demo testing dashboard
-<br>Live trading requires separate secure integration.
+<div class="card">
+<h3>Risk Management</h3>
+
+<label>Stake Amount ($)</label>
+<input id="stake" type="number" min="1" step="0.01" value="1">
+
+<label>Take Profit ($)</label>
+<input id="tp" type="number" min="0.01" step="0.01" value="5">
+
+<label>Stop Loss ($)</label>
+<input id="sl" type="number" min="0.01" step="0.01" value="5">
+
+<label>Daily Loss Limit ($)</label>
+<input id="daily" type="number" min="0.01" step="0.01" value="5">
+
+<label>Trading Mode</label>
+<select id="tradeMode">
+<option>Manual</option>
+<option>Auto</option>
+</select>
+
+<label>Trade Direction</label>
+<select id="direction">
+<option>Rise</option>
+<option>Fall</option>
+</select>
+
+<label>Contract Duration (seconds)</label>
+<input id="duration" type="number" min="1" value="60">
+
+<div class="info" id="tradeStatus">
+Trading disabled until Gold contract availability is verified.
+</div>
+
+<button class="gold" onclick="checkSettings()">CHECK SETTINGS</button>
+<button class="red" onclick="stopBot()">EMERGENCY STOP</button>
+<p class="muted">
+This version connects accounts, reads balance and checks market availability.
+It does not place trades or run an automatic strategy.
+</p>
+</div>
+
+<div class="card">
+<h3>Activity Log</h3>
+<div class="info" id="log">Dashboard ready.</div>
+</div>
+
+<p class="muted" style="text-align:center">
+Gold Bot Pro • Personal Demo Testing
 </p>
 </main>
 
 <script>
+const APP_ID="35ko5S68IGjlsiJlQd79t";
+const API="https://api.derivws.com";
 let ws=null;
-let running=false;
+let accountData=null;
+let currentSymbol=null;
+let contractsChecked=false;
+let stopped=true;
 
-const $=id=>document.getElementById(id);
+const el=id=>document.getElementById(id);
 
-$('broker').onchange=()=>{
-$('showbroker').textContent=$('broker').value;
-};
-$('mode').onchange=()=>{
-$('showmode').textContent=$('mode').value;
-$('connection').textContent='Reconnect using selected account';
-};
-
-function connect(){
-if($('broker').value!=='Deriv'){
-$('connection').textContent='This broker API is not integrated yet.';
-return;
+function log(message){
+el("log").textContent=message;
 }
-if($('mode').value!=='demo'){
-$('connection').textContent='Real connection disabled. Demo only.';
-return;
+
+function showError(message){
+el("connection").textContent=message;
+log(message);
 }
-const token=$('token').value.trim();
+
+async function connectAccount(){
+disconnect(false);
+
+const token=el("token").value.trim();
+const mode=el("mode").value;
+
 if(!token){
-$('connection').textContent='Enter your Demo token.';
+showError("Please enter your API token.");
 return;
 }
-if(ws)ws.close();
 
-$('connection').textContent='Connecting...';
+if(mode==="real"){
+if(!confirm("Real account selected. Connect for balance testing only? No trades will be placed.")){
+return;
+}
+}
 
-ws=new WebSocket(
-'wss://ws.derivws.com/websockets/v3?app_id='+
-encodeURIComponent($('appid').value)
+el("connection").textContent="Checking Deriv account...";
+log("Requesting account information...");
+
+try{
+const response=await fetch(
+API+"/trading/v1/options/accounts",
+{
+method:"GET",
+headers:{
+"Authorization":"Bearer "+token,
+"Deriv-App-ID":APP_ID
+}
+}
 );
 
-ws.onopen=()=>{
-ws.send(JSON.stringify({authorize:token}));
-};
+const result=await response.json();
 
-ws.onmessage=e=>{
-const data=JSON.parse(e.data);
-if(data.error){
-$('connection').textContent='Error: '+data.error.message;
-return;
+if(!response.ok){
+throw new Error(
+result.errors?.[0]?.message || "Account authentication failed."
+);
 }
-if(data.msg_type==='authorize'){
-$('connection').textContent='Demo connected successfully';
+
+let accounts=result.data;
+if(!Array.isArray(accounts)){
+accounts=accounts?.accounts || [];
+}
+
+const selected=accounts.find(a=>
+String(a.account_type).toLowerCase()===mode
+);
+
+if(!selected){
+throw new Error("No matching "+mode+" Options account found.");
+}
+
+accountData=selected;
+el("account").textContent=selected.account_id || "Connected";
+el("currency").textContent=selected.currency || "--";
+el("connection").textContent="Account verified. Requesting secure connection...";
+log("Account verified. Requesting one-time WebSocket login.");
+
+const otpResponse=await fetch(
+API+"/trading/v1/options/accounts/"+
+encodeURIComponent(selected.account_id)+"/otp",
+{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+token,
+"Deriv-App-ID":APP_ID
+}
+}
+);
+
+const otp=await otpResponse.json();
+
+if(!otpResponse.ok || !otp.data?.url){
+throw new Error(
+otp.errors?.[0]?.message || "Could not create secure connection."
+);
+}
+
+ws=new WebSocket(otp.data.url);
+
+ws.onopen=()=>{
+el("connection").textContent="Connected to Deriv "+mode;
+log("Secure WebSocket connected.");
+
 ws.send(JSON.stringify({
 balance:1,
 subscribe:1
 }));
+
+ws.send(JSON.stringify({
+active_symbols:"brief",
+product_type:"basic"
+}));
+};
+
+ws.onmessage=event=>{
+const data=JSON.parse(event.data);
+
+if(data.error){
+log("API: "+data.error.message);
+return;
 }
-if(data.msg_type==='balance'){
-$('balance').textContent=
-data.balance.balance+' '+data.balance.currency;
+
+if(data.msg_type==="balance"){
+el("balance").textContent=
+Number(data.balance.balance).toFixed(2);
+el("currency").textContent=data.balance.currency;
+}
+
+if(data.msg_type==="active_symbols"){
+const markets=data.active_symbols || [];
+
+const gold=markets.find(s=>
+/xau|gold/i.test(
+(s.symbol || "")+" "+(s.display_name || "")
+)
+);
+
+if(gold){
+currentSymbol=gold.symbol;
+el("symbol").textContent=
+gold.display_name+" ("+gold.symbol+")";
+el("marketStatus").textContent="Found";
+
+ws.send(JSON.stringify({
+contracts_for:currentSymbol,
+product_type:"basic"
+}));
+
+ws.send(JSON.stringify({
+ticks:currentSymbol,
+subscribe:1
+}));
+
+log("Gold instrument found. Checking available contracts.");
+}else{
+el("symbol").textContent="XAUUSD not found";
+el("marketStatus").textContent="Unavailable";
+log("Gold symbol not found in available markets.");
+}
+}
+
+if(data.msg_type==="contracts_for"){
+const available=data.contracts_for?.available || [];
+const names=available.map(c=>c.contract_type);
+
+el("contracts").textContent=
+names.length?names.join(", "):"None available";
+
+contractsChecked=names.length>0;
+el("tradeStatus").textContent=contractsChecked?
+"Contracts detected. Trading strategy still needs validation.":
+"No compatible Gold contracts detected.";
+
+log("Contract availability check completed.");
+}
+
+if(data.msg_type==="tick"){
+el("price").textContent=data.tick.quote;
 }
 };
 
 ws.onerror=()=>{
-$('connection').textContent='Connection error';
+showError("WebSocket connection error.");
 };
+
 ws.onclose=()=>{
-$('connection').textContent='Disconnected';
+if(el("connection").textContent.startsWith("Connected")){
+el("connection").textContent="Disconnected";
+}
 };
+
+}catch(error){
+showError(error.message);
+}
 }
 
-function startBot(){
-if($('mode').value!=='demo'){
-$('status').textContent='Real trading disabled.';
+function checkSettings(){
+const stake=Number(el("stake").value);
+const tp=Number(el("tp").value);
+const sl=Number(el("sl").value);
+const daily=Number(el("daily").value);
+const duration=Number(el("duration").value);
+
+if(stake<=0||tp<=0||sl<=0||daily<=0||duration<=0){
+el("tradeStatus").textContent="Enter valid positive settings.";
 return;
 }
-if(!ws||ws.readyState!==1){
-$('status').textContent='Connect Demo first.';
+
+if(stake>daily){
+el("tradeStatus").textContent=
+"Warning: Stake is higher than daily loss limit.";
 return;
 }
-running=true;
-$('status').textContent=
-'Demo connected. Automatic trading is not enabled yet.';
+
+el("tradeStatus").textContent=
+"Settings valid. No orders will be sent in this version.";
+log("Risk settings checked successfully.");
 }
 
 function stopBot(){
-running=false;
+stopped=true;
 if(ws){
 ws.close();
 ws=null;
 }
-$('status').textContent='Bot stopped';
+el("connection").textContent="Disconnected";
+el("tradeStatus").textContent="Emergency stop activated.";
+log("Connection closed. Trading stopped.");
+}
+
+function disconnect(update=true){
+if(ws){
+ws.onclose=null;
+ws.close();
+ws=null;
+}
+accountData=null;
+currentSymbol=null;
+contractsChecked=false;
+if(update){
+el("connection").textContent="Disconnected";
+el("balance").textContent="--";
+el("account").textContent="Not connected";
+el("symbol").textContent="Not detected";
+el("price").textContent="Waiting";
+el("contracts").textContent="Not checked";
+el("marketStatus").textContent="Checking";
+}
 }
 </script>
 </body>
