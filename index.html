@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOLD BOT PRO</title>
+<style>
+body{background:#10151f;color:white;font-family:Arial;padding:20px}
+h1{color:#e9bd53;text-align:center}
+.card{background:#1c2635;padding:20px;border-radius:15px;margin:15px 0}
+.balance{font-size:35px;color:#e9bd53}
+button{width:47%;padding:15px;border:0;border-radius:9px;color:white;font-size:17px}
+.buy{background:#159c68}
+.sell{background:#d34c54}
+.stop{width:100%;background:#555;margin-top:15px}
+</style>
+</head>
+<body>
+<h1>GOLD BOT PRO</h1>
+<div class="card">
+<p>DEMO BALANCE</p>
+<div class="balance">$10.00</div>
+<p>Market: XAUUSD</p>
+<p>Account: DEMO ONLY</p>
+</div>
+<div class="card">
+<h3>TRADING SIGNALS</h3>
+<button class="buy" onclick="signal('BUY')">BUY</button>
+<button class="sell" onclick="signal('SELL')">SELL</button>
+<p id="status">Bot stopped</p>
+<button class="stop" onclick="stopBot()">STOP BOT</button>
+</div>
+<div class="card">
+<h3>TRADE HISTORY</h3>
+<div id="history">No signals yet</div>
+</div>
+<script>
+function signal(type){
+document.getElementById('status').innerText=type+' signal created';
+let h=document.getElementById('history');
+if(h.innerText==='No signals yet')h.innerText='';
+let p=document.createElement('p');
+p.innerText=type+' - DEMO SIGNAL';
+h.prepend(p);
+}
+function stopBot(){
+document.getElementById('status').innerText='Bot stopped';
+}
+</script>
+</body>
+</html>
